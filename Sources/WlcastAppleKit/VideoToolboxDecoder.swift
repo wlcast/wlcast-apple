@@ -22,18 +22,21 @@ public final class VideoToolboxDecoder: @unchecked Sendable {
     public init() {}
 
     deinit {
-        invalidate()
+        if let existing = session {
+            VTDecompressionSessionInvalidate(existing)
+        }
     }
 
     public func invalidate() {
-        decodeQueue.sync {
-            if let existing = session {
+        decodeQueue.async { [weak self] in
+            guard let self else { return }
+            if let existing = self.session {
                 VTDecompressionSessionInvalidate(existing)
-                session = nil
+                self.session = nil
             }
-            formatDescription = nil
-            sps = nil
-            pps = nil
+            self.formatDescription = nil
+            self.sps = nil
+            self.pps = nil
         }
     }
 
@@ -82,7 +85,7 @@ public final class VideoToolboxDecoder: @unchecked Sendable {
             }
 
             var infoFlags = VTDecodeInfoFlags()
-            let status = VTDecompressionSessionDecodeFrameWithOutputHandler(
+            let status = VTDecompressionSessionDecodeFrame(
                 session,
                 sampleBuffer: sampleBuffer,
                 flags: [._EnableAsynchronousDecompression],
@@ -207,7 +210,7 @@ public final class VideoToolboxDecoder: @unchecked Sendable {
             dataBuffer: block,
             formatDescription: formatDescription,
             sampleCount: 1,
-            sampleSampleTimingEntryCount: 1,
+            sampleTimingEntryCount: 1,
             sampleTimingArray: &timing,
             sampleSizeEntryCount: 1,
             sampleSizeArray: &sampleSize,
