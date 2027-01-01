@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  macos-and-ios:
+    name: macOS & iOS Simulator (SwiftPM + VideoToolbox)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch WlcastFFI Apple XCFramework
+        run: bash scripts/fetch-sdk.sh
+      - name: Build and test on macOS
+        run: swift test
+      - name: Build WlcastAppleKit for iOS Simulator (arm64)
+        run: |
+          xcodebuild build \
+            -scheme WlcastAppleKit \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO
