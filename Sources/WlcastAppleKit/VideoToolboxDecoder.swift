@@ -85,11 +85,11 @@ public final class VideoToolboxDecoder: @unchecked Sendable {
             }
 
             var infoFlags = VTDecodeInfoFlags()
-            let status = VTDecompressionSessionDecodeFrameWithOutputHandler(
+            let status = VTDecompressionSessionDecodeFrame(
                 session,
-                sampleBuffer,
-                [._EnableAsynchronousDecompression],
-                &infoFlags
+                sampleBuffer: sampleBuffer,
+                flags: [._EnableAsynchronousDecompression],
+                infoFlagsOut: &infoFlags
             ) { [weak self] decodeStatus, _, imageBuffer, _, _ in
                 guard let self, decodeStatus == noErr, let pixelBuffer = imageBuffer else {
                     onNeedsKeyframe()
